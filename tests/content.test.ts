@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
-import { bakery, DAYS, formatAddress, formatTime, groupedHours, openDaysLabel, openState, publicLinks, toMinutes } from '../content/bakery.ts';
+import { bakery, DAYS, formatAddress, formatTime, groupedHours, headline, mapAddress, openDaysLabel, openState, publicLinks, toMinutes } from '../content/bakery.ts';
 import { allBakes, ARTS, BADGES, bakeDaysLabel, bakes, DIETS, featuredBakes, formatPrice, startingPrice } from '../content/bakes.ts';
 import { cakes, featuredCakes, howItWorks } from '../content/cakes.ts';
 import { matchesAll, matchesFilter, visibleCounts } from '../lib/bake-filter.ts';
@@ -67,25 +67,15 @@ test('prices format in the bakes currency', () => {
   assert.doesNotThrow(() => new Intl.NumberFormat(bakes.locale, { style: 'currency', currency: bakes.currency }));
 });
 
-test('oven times are valid and fall within opening hours on every day the bake is made', () => {
+test('oven times and baking days use valid, unique values', () => {
   for (const bake of allBakes) {
     assert.ok(bake.ovenTimes.length >= 1, `${bake.id} needs at least one oven time, e.g. ovenTimes: ['07:00']`);
     assert.equal(new Set(bake.ovenTimes).size, bake.ovenTimes.length, `${bake.id} repeats an oven time`);
     for (const time of bake.ovenTimes) assert.match(time, TIME, `${bake.id} oven time "${time}" must be 24-hour HH:MM`);
     for (const day of bake.days ?? []) {
       assert.ok(DAYS.includes(day), `${bake.id} has unknown day "${day}"`);
-      const hours = bakery.hours.find(entry => entry.day === day);
-      assert.ok(hours?.opens, `${bake.id} is baked on ${day}, but the bakery is closed on ${day}`);
     }
     assert.equal(new Set(bake.days).size, bake.days?.length ?? 0, `${bake.id} repeats a day`);
-    const bakedDays = bake.days?.length ? bake.days : DAYS.filter(day => bakery.hours.some(entry => entry.day === day && entry.opens));
-    for (const day of bakedDays) {
-      const hours = bakery.hours.find(entry => entry.day === day)!;
-      for (const time of bake.ovenTimes) {
-        assert.ok(toMinutes(time) >= toMinutes(hours.opens!) && toMinutes(time) < toMinutes(hours.closes!),
-          `${bake.id} comes out at ${time} on ${day}, outside that day's hours (${hours.opens}–${hours.closes})`);
-      }
-    }
   }
 });
 
@@ -150,7 +140,7 @@ test('hours format and group for people', () => {
   assert.deepEqual(groups, [
     { label: 'Monday', hours: 'Closed' }, { label: 'Tue – Wed', hours: '7am – 3pm' }, { label: 'Thursday', hours: '7am – 4pm' },
   ]);
-  assert.equal(openDaysLabel(), 'Tue – Sun');
+  assert.equal(openDaysLabel([]), '');
   assert.equal(openDaysLabel(DAYS.map(day => ({ day, opens: '07:00', closes: '15:00' }))), 'Every day');
   assert.equal(openDaysLabel([{ day: 'Tuesday', opens: '07:00', closes: '15:00' }, { day: 'Thursday', opens: '07:00', closes: '15:00' }, { day: 'Friday', opens: '07:00', closes: '15:00' }]), 'Tue, Thu – Fri');
 });
@@ -181,6 +171,7 @@ test('dietary filters: vegan implies vegetarian; "no nuts" hides nut bakes', () 
 });
 
 test('contact details and links are publishable', () => {
+  assert.ok(headline.trim() && bakery.introduction.trim());
   assert.match(bakery.email, /^[^\s@]+@[^\s@]+\.[^\s@]+$/);
   for (const link of publicLinks) assert.match(link.url, /^https:\/\//, link.url);
   assert.ok(bakery.amenities.length >= 1 && bakery.faqs.length >= 1);
@@ -196,14 +187,20 @@ test('time zones read naturally next to the hours', () => {
   assert.ok(timeZoneLabel('Asia/Kolkata').length > 0);
 });
 
-test('the address is complete and Google Maps links are keyless and encoded', () => {
-  for (const key of ['street', 'locality', 'region', 'postalCode', 'country'] as const) assert.ok(bakery.address[key].trim(), `address.${key}`);
-  assert.match(bakery.address.country, /^[A-Z]{2}$/);
-  const query = formatAddress();
-  assert.equal(query, '333 Post St, San Francisco, CA 94108');
+test('the address can be omitted and Google Maps links are keyless and encoded', () => {
+  if (bakery.address) {
+    assert.ok(bakery.address.street.trim() && bakery.address.locality.trim());
+    assert.match(bakery.address.country, /^[A-Z]{2}$/);
+    assert.equal(mapAddress, `${formatAddress()}, ${bakery.address.country}`);
+  } else {
+    assert.equal(mapAddress, '');
+  }
+  const address = { street: 'Flat 2, 12 High Street', locality: 'Bath', region: '', postalCode: '', country: 'GB' };
+  const query = formatAddress(address);
+  assert.equal(query, 'Flat 2, 12 High Street, Bath');
   assert.equal(mapSearchUrl('A & B, #1'), 'https://www.google.com/maps/search/?api=1&query=A%20%26%20B%2C%20%231');
-  assert.ok(mapDirectionsUrl(query).startsWith('https://www.google.com/maps/dir/?api=1&destination=333%20Post%20St'));
-  assert.equal(mapEmbedUrl(query), 'https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s333+Post+St%2C+San+Francisco%2C+CA+94108!6i16');
+  assert.equal(mapDirectionsUrl(query), 'https://www.google.com/maps/dir/?api=1&destination=Flat%202%2C%2012%20High%20Street%2C%20Bath');
+  assert.equal(mapEmbedUrl(query), 'https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1sFlat+2%2C+12+High+Street%2C+Bath!6i16');
   assert.ok(mapEmbedUrl('Shop! 1').includes('1sShop%21+1!6i16'));
   for (const url of [mapSearchUrl(query), mapDirectionsUrl(query), mapEmbedUrl(query)]) assert.doesNotMatch(url, /key=/);
 });

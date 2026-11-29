@@ -8,23 +8,23 @@ import '@fontsource-variable/figtree';
 import '@fontsource-variable/caveat';
 import { SiteFooter } from '../components/site-footer';
 import { SiteHeader } from '../components/site-header';
-import { bakery } from '../content/bakery';
+import { headline, introduction } from '../content/bakery';
 import { site } from '../lib/site';
 import './tailwind.input.css';
 
 // Absolute URLs only when the deployed URL is known at build time. Never fall back to localhost.
-const socialImage = site.url ? [{ url: `${site.url}/og.png`, width: 1200, height: 630, alt: `${bakery.name} — ${bakery.tagline}` }] : undefined;
-const description = site.description || bakery.introduction;
+const socialImage = site.url ? [{ url: `${site.url}/og.png`, width: 1200, height: 630, alt: 'Fresh bread and pastries' }] : undefined;
+const description = site.description || introduction;
 
 export const metadata: Metadata = {
-  title: { default: `${bakery.name} — ${bakery.tagline}`, template: `%s — ${bakery.name}` },
+  title: { default: `${site.name} — ${headline}`, template: `%s — ${site.name}` },
   description,
   applicationName: site.name,
   ...(site.url ? { metadataBase: new URL(`${site.url}/`) } : {}),
   openGraph: {
     type: 'website',
     siteName: site.name,
-    title: `${bakery.name} — ${bakery.tagline}`,
+    title: `${site.name} — ${headline}`,
     description,
     ...(site.url ? { url: `${site.url}/` } : {}),
     images: socialImage,

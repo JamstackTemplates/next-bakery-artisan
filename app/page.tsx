@@ -1,19 +1,18 @@
 import type { Metadata } from 'next';
 import { BakeArt } from '../components/bake-art';
+import { BakeryDetails } from '../components/bakery-details';
 import { CakeArt } from '../components/cake-art';
 import { BakedTodayStamp, PriceTag, WheatDivider } from '../components/doodles';
-import { GoogleMap } from '../components/google-map';
 import { HeroImage } from '../components/hero-image';
 import { Icon } from '../components/icons';
 import { OpenBadge } from '../components/open-badge';
 import { OvenBoard } from '../components/oven-board';
 import { SiteLink } from '../components/site-link';
-import { TimeZoneNote } from '../components/time-zone-note';
-import { bakery, formatAddress, groupedHours } from '../content/bakery';
+import { bakery, formatAddress, hasOpeningHours, headline } from '../content/bakery';
 import { allBakes, BADGES, featuredBakes, formatPrice, startingPrice } from '../content/bakes';
 import { cakeStartingPrice, featuredCakes } from '../content/cakes';
-import { mapDirectionsUrl, mapSearchUrl } from '../lib/maps';
 import { absoluteUrl, bakeAnchor, cakeAnchor } from '../lib/paths';
+import { site } from '../lib/site';
 import { bakeryStructuredData, jsonLd } from '../lib/structured-data';
 
 export const metadata: Metadata = {
@@ -33,21 +32,29 @@ export default function HomePage() {
       <section className="overflow-hidden pt-[clamp(2rem,5vw,4rem)] pb-[clamp(2rem,4vw,3rem)]" aria-labelledby="hero-title">
         <div className="wrap grid items-center gap-[clamp(1.5rem,4vw,3.5rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
           <div>
-            <OpenBadge />
-            <h1 id="hero-title" className="my-5 grid gap-3">
-              <span className="font-wonk text-[clamp(3.3rem,8vw,6.3rem)] leading-[.92] font-semibold tracking-[-.035em]">{bakery.name}</span>
-              <span className="font-sans text-[clamp(.95rem,1.4vw,1.1rem)] font-semibold tracking-[.02em] text-accent">{bakery.tagline}</span>
-            </h1>
+            {hasOpeningHours && <OpenBadge />}
+            <div className="my-5 grid gap-3 wrap-anywhere">
+              <p className="font-display font-wonk text-[clamp(3.3rem,8vw,6.3rem)] leading-[.92] font-semibold tracking-[-.035em]">{site.name}</p>
+              <h1 id="hero-title" className="font-sans text-[clamp(.95rem,1.4vw,1.1rem)] font-semibold tracking-[.02em] text-accent">{headline}</h1>
+            </div>
             <p className="max-w-lg text-[clamp(1.1rem,1.7vw,1.26rem)]">{bakery.introduction}</p>
             <p className="mt-7 flex flex-wrap gap-3.5">
               <SiteLink href="/bakes/" className="button">Today’s bakes <Icon name="arrow" width={18} height={18} /></SiteLink>
-              <a href="#find-us" className="button button-ghost"><Icon name="pin" width={18} height={18} />Find us</a>
+              {bakery.address ? (
+                <a href="#find-us" className="button button-ghost"><Icon name="pin" width={18} height={18} />Find us</a>
+              ) : hasOpeningHours ? (
+                <a href="#find-us" className="button button-ghost"><Icon name="clock" width={18} height={18} />Opening hours</a>
+              ) : (
+                <SiteLink href="/contact/" className="button button-ghost"><Icon name="mail" width={18} height={18} />Contact us</SiteLink>
+              )}
             </p>
-            <p className="mt-6 text-[.95rem] text-muted">
-              <a href="#find-us" className="inline-flex items-center gap-2 border-b-[1.5px] border-dashed border-line-strong no-underline hover:border-accent hover:text-ink">
-                <Icon name="pin" width={18} height={18} className="flex-none text-accent" />{formatAddress()}
-              </a>
-            </p>
+            {bakery.address && (
+              <p className="mt-6 wrap-anywhere text-[.95rem] text-muted">
+                <a href="#find-us" className="inline-flex items-center gap-2 border-b-[1.5px] border-dashed border-line-strong no-underline hover:border-accent hover:text-ink">
+                  <Icon name="pin" width={18} height={18} className="flex-none text-accent" />{formatAddress()}
+                </a>
+              </p>
+            )}
           </div>
           <div className="hero-glow relative mx-auto w-full max-w-xl lg:max-w-none print:hidden">
             <HeroImage />
@@ -55,45 +62,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="find-us" className="wrap grid gap-6 pt-[clamp(1rem,3vw,2rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]" aria-labelledby="find-us-title">
-        <div className={panel}>
-          <p className="eyebrow">Find us</p>
-          <h2 id="find-us-title" className="mt-3.5 flex items-start gap-2 text-[clamp(1.7rem,3.2vw,2.4rem)]">
-            <Icon name="pin" width={22} height={22} className="mt-1.5 flex-none text-accent" />
-            <span>
-              {bakery.address.street}
-              <span className="mt-1 block font-sans text-[1.05rem] font-semibold tracking-normal text-muted">
-                {bakery.address.locality}, {bakery.address.region} {bakery.address.postalCode}
-              </span>
-            </span>
-          </h2>
-          {bakery.address.note ? <p className="mt-2 text-[.95rem] text-muted">{bakery.address.note}</p> : null}
-          <p className="mt-5 mb-1 flex flex-wrap gap-3">
-            <a className="button" href={mapDirectionsUrl(formatAddress())} rel="noopener">Get directions <Icon name="arrow" width={18} height={18} /></a>
-            <a className="button button-ghost" href={mapSearchUrl(formatAddress())} rel="noopener">Open in Google Maps</a>
-          </p>
-          {bakery.directions.length ? (
-            <ul className="mt-4 grid list-disc gap-1.5 pl-[1.1rem] text-[.95rem] text-muted marker:text-wheat">
-              {bakery.directions.map(line => <li key={line}>{line}</li>)}
-            </ul>
-          ) : null}
-          {bakery.notice ? (
-            <p className="my-4 flex items-start gap-2 rounded-ui bg-wheat-soft px-4 py-3 text-[.96rem] font-semibold">
-              <Icon name="wheat" width={16} height={16} className="mt-1 flex-none text-wheat-ink" />{bakery.notice}
-            </p>
-          ) : null}
-          <h3 className="mt-6 flex items-center gap-2 text-lg"><Icon name="clock" width={18} height={18} className="text-accent" />Opening hours</h3>
-          <ul className="mt-2.5 mb-1">
-            {groupedHours().map(group => (
-              <li key={group.label} className="flex justify-between gap-4 border-b border-dashed border-line-strong py-2">
-                <span>{group.label}</span><span className="tabular-nums">{group.hours}</span>
-              </li>
-            ))}
-          </ul>
-          <TimeZoneNote />
-        </div>
-        <GoogleMap className="min-h-96" />
-      </section>
+      <BakeryDetails panelClassName={panel} />
 
       <WheatDivider className="pt-[clamp(3rem,6vw,5rem)]" />
 
@@ -143,7 +112,7 @@ export default function HomePage() {
             </ol>
           </div>
           <figure className="card relative rounded-panel p-[clamp(1.5rem,3vw,2.25rem)] shadow-lift">
-            <BakedTodayStamp name={bakery.name} className="absolute -top-10 right-2 w-28 sm:-right-4 sm:w-36" />
+            <BakedTodayStamp name={site.name} className="absolute -top-10 right-2 w-28 sm:-right-4 sm:w-36" />
             <p className="batch-label text-[1.6rem] text-accent">At the counter</p>
             <ul className="mt-4 grid gap-4">
               {bakery.amenities.map(amenity => (

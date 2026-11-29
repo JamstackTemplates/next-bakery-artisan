@@ -1,5 +1,5 @@
 import { DarkModeToggle } from 'jamstacks';
-import { bakery } from '../content/bakery';
+import { site } from '../lib/site';
 import { Logo } from './logo';
 import { SiteLink } from './site-link';
 
@@ -13,11 +13,11 @@ export function SiteHeader() {
   return (
     <header className="site-header scallop-bottom sticky top-0 z-50 bg-bg/85 [--scallop-fill:color-mix(in_oklab,var(--bg)_85%,transparent)] [--scallop-line:var(--line)] [--scallop-r:10px] backdrop-blur-md backdrop-saturate-150">
       <div className="wrap flex min-h-(--header-h) items-center justify-between gap-3">
-        <SiteLink href="/" className="inline-flex min-w-0 items-center gap-2.5 no-underline">
+        <SiteLink href="/" className="inline-flex min-w-0 items-center gap-2.5 no-underline" title={site.name}>
           <Logo className="flex-none max-sm:size-8" />
-          <span className="font-display font-soft text-[1.2rem] leading-none font-semibold tracking-[-.01em] whitespace-nowrap max-[400px]:sr-only sm:text-[1.5rem]">{bakery.name}</span>
+          <span className="truncate font-display font-soft text-[1.2rem] leading-none font-semibold tracking-[-.01em] max-[400px]:sr-only sm:text-[1.5rem]">{site.name}</span>
         </SiteLink>
-        <div className="flex items-center gap-1 sm:gap-3 print:hidden">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-3 print:hidden">
           <nav aria-label="Main">
             <ul className="flex gap-0.5 sm:gap-1">
               {navigation.map(item => (

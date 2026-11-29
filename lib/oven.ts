@@ -66,6 +66,10 @@ export interface OvenToday {
 
 const available = (batch: OvenBatch) => batch.bakes.some(bake => !bake.soldOut);
 
+/** The live board lists batches that come out in time to be sold that day. */
+const shopBatches = (bakes: readonly Bake[], day: Day, closes: string) =>
+  ovenSchedule(bakes, day).filter(batch => minutesOf(batch.time) < minutesOf(closes));
+
 /** What the oven board says at a given local day and minute. */
 export function ovenToday(bakes: readonly Bake[], hours: readonly OpeningHours[], day: Day, minutes: number): OvenToday {
   const today = hours.find(entry => entry.day === day);
@@ -77,7 +81,7 @@ export function ovenToday(bakes: readonly Bake[], hours: readonly OpeningHours[]
       const candidate = WEEK[(start + offset) % 7];
       const entry = hours.find(item => item.day === candidate);
       if (!entry?.opens || !entry.closes) continue;
-      const batches = ovenSchedule(bakes, candidate).map(batch => ({ ...batch, state: 'later' as const }));
+      const batches = shopBatches(bakes, candidate, entry.closes).map(batch => ({ ...batch, state: 'later' as const }));
       return { phase: 'closed', day: candidate, isToday: false, opens: entry.opens, batches, justOut: [] };
     }
     return { phase: 'closed', day, isToday: true, batches: [], justOut: [] };
@@ -85,7 +89,7 @@ export function ovenToday(bakes: readonly Bake[], hours: readonly OpeningHours[]
 
   const opens = today!.opens!;
   let next: string | undefined;
-  const batches: TodayBatch[] = ovenSchedule(bakes, day).map(batch => {
+  const batches: TodayBatch[] = shopBatches(bakes, day, today!.closes!).map(batch => {
     const at = minutesOf(batch.time);
     if (minutes < at) {
       const isNext = !next && available(batch);

@@ -1,17 +1,54 @@
-// Bakery details. Edit this file to make the website yours.
-// Everything here is placeholder content for a fictitious bakery. The sample address is a well-known
-// public landmark (Union Square, San Francisco) so the map has something to show; replace it with yours.
-// Plain strings only: text is rendered as text, never as HTML.
+// Bakery details. The setup literals supply the homepage copy, contact information and shop hours.
+export const headline: string = "Sourdough, viennoiserie & celebration cakes";
+export const introduction: string = "A neighbourhood bakery with a wood-fired oven and a long memory. Bread, pastries and cakes made by hand from first light, in small batches, until they’re gone.";
+export const publicEmail: string = "hello@example.com";
+export const publicPhone: string = "(555) 010-4370";
+
+// Keep each address field on its own labeled line so commas in customer addresses stay intact.
+const postalAddress: string = "Street: 333 Post St\nCity: San Francisco\nRegion: CA\nPostcode: 94108\nCountry: US";
+const openingSchedule: string = "Tu 07:00–15:00; We 07:00–15:00; Th 07:00–15:00; Fr 07:00–15:00; Sa 07:00–16:00; Su 07:00–13:00";
+
+const addressNote = 'On Union Square, between Stockton and Powell Streets';
+const directions: string[] = [
+  'Two minutes’ walk from Powell St station (BART and Muni Metro) — head north up Powell Street.',
+  'The Powell–Hyde and Powell–Mason cable cars stop at Union Square. Bike racks are on Post Street.',
+  'Step-free entrance and level counter; ask and we’ll bring your order to the bench outside.',
+];
 
 export type Day = 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday';
 
 export const DAYS: readonly Day[] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+export const DAY_CODES = { Monday: 'Mo', Tuesday: 'Tu', Wednesday: 'We', Thursday: 'Th', Friday: 'Fr', Saturday: 'Sa', Sunday: 'Su' } as const;
 
 export interface OpeningHours {
   day: Day;
   /** 24-hour "HH:MM" local time, e.g. "07:00". Omit both to mark the day closed. */
   opens?: string;
   closes?: string;
+}
+
+function parseAddress(value: string) {
+  if (!value) return null;
+  const fields = new Map<string, string>();
+  for (const line of value.split('\n')) {
+    const separator = line.indexOf(': ');
+    fields.set(line.slice(0, separator), line.slice(separator + 2));
+  }
+  return {
+    street: fields.get('Street') ?? '',
+    locality: fields.get('City') ?? '',
+    region: fields.get('Region') ?? '',
+    postalCode: fields.get('Postcode') ?? '',
+    country: fields.get('Country') ?? '',
+  };
+}
+
+function parseOpeningHours(schedule: string): OpeningHours[] {
+  const ranges = new Map(schedule.split('; ').filter(Boolean).map(entry => [entry.slice(0, 2), entry.slice(3)]));
+  return DAYS.map(day => {
+    const [opens, closes] = (ranges.get(DAY_CODES[day]) ?? '').split('–');
+    return opens && closes ? { day, opens, closes } : { day };
+  });
 }
 
 export interface Amenity {
@@ -39,9 +76,6 @@ export interface BakeryLink {
 }
 
 export interface Bakery {
-  name: string;
-  /** Short line under the name on the home page. */
-  tagline: string;
   /** One or two sentences: the first thing visitors read. */
   introduction: string;
   /** Home page "the bakery" paragraphs: your starter, flour, ovens and people. */
@@ -52,16 +86,9 @@ export interface Bakery {
   email: string;
   /** Public phone number as written for people, e.g. "(555) 010-2040". Set to '' to hide it. */
   phone: string;
-  address: {
-    street: string;
-    locality: string;
-    region: string;
-    postalCode: string;
-    /** ISO 3166-1 alpha-2, e.g. "US". */
-    country: string;
-    /** Optional landmark or cross streets shown under the address, e.g. "Corner of Post and Stockton". */
-    note?: string;
-  };
+  address: ReturnType<typeof parseAddress>;
+  /** Optional landmark or cross streets shown under the address. */
+  addressNote: string;
   /** How to find you: transit, parking, landmarks. */
   directions: string[];
   /** Local times in the bakery's time zone, which is set by `timeZone` in site.config.json. */
@@ -75,10 +102,7 @@ export interface Bakery {
 }
 
 export const bakery: Bakery = {
-  name: 'Maison Fournil',
-  tagline: 'Sourdough, viennoiserie & celebration cakes',
-  introduction:
-    'A neighbourhood bakery with a wood-fired oven and a long memory. Bread, pastries and cakes made by hand from first light, in small batches, until they’re gone.',
+  introduction,
   story: [
     'Our levain is called Gus. He’s fed twice a day with stone-milled flour from a small family mill up the valley, and every loaf we sell starts with him.',
     'Doughs ferment slowly overnight — up to 36 hours for the country loaf — so the bread tastes of wheat, keeps for days and is kinder to digest. At 4am the oven is lit, and we bake in small batches through the morning so there’s always something warm on the racks.',
@@ -89,30 +113,12 @@ export const bakery: Bakery = {
     { title: 'Small batches, all morning', detail: 'Bakes come out in waves, so the racks are never stale.' },
     { title: 'Butter, eggs and fruit we trust', detail: 'Cultured butter, free-range eggs and fruit from the market.' },
   ],
-  email: 'hello@example.com',
-  phone: '(555) 010-4370',
-  address: {
-    street: '333 Post St',
-    locality: 'San Francisco',
-    region: 'CA',
-    postalCode: '94108',
-    country: 'US',
-    note: 'On Union Square, between Stockton and Powell Streets',
-  },
-  directions: [
-    'Two minutes’ walk from Powell St station (BART and Muni Metro) — head north up Powell Street.',
-    'The Powell–Hyde and Powell–Mason cable cars stop at Union Square. Bike racks are on Post Street.',
-    'Step-free entrance and level counter; ask and we’ll bring your order to the bench outside.',
-  ],
-  hours: [
-    { day: 'Monday' },
-    { day: 'Tuesday', opens: '07:00', closes: '15:00' },
-    { day: 'Wednesday', opens: '07:00', closes: '15:00' },
-    { day: 'Thursday', opens: '07:00', closes: '15:00' },
-    { day: 'Friday', opens: '07:00', closes: '15:00' },
-    { day: 'Saturday', opens: '07:00', closes: '16:00' },
-    { day: 'Sunday', opens: '07:00', closes: '13:00' },
-  ],
+  email: publicEmail,
+  phone: publicPhone,
+  address: parseAddress(postalAddress),
+  addressNote,
+  directions,
+  hours: parseOpeningHours(openingSchedule),
   notice: '',
   amenities: [
     { icon: 'knife', title: 'Sliced to order', detail: 'Any loaf, thick or thin — just ask at the counter.' },
@@ -123,7 +129,7 @@ export const bakery: Bakery = {
   faqs: [
     {
       question: 'When do things sell out?',
-      answer: 'Croissants and cardamom buns often go by 11am on weekends, and the country loaf by lunchtime. The second bake comes out around 11:30am — check the oven times above, and come early on Saturdays.',
+      answer: 'Our most popular bakes can go quickly. Check the oven times above for the next batch, or ask us to hold something for you.',
     },
     {
       question: 'Can I reserve a loaf or pastries?',
@@ -155,11 +161,20 @@ export const bakery: Bakery = {
 
 /** Profile links that have a URL. */
 export const publicLinks = bakery.links.filter(link => link.url.trim() !== '');
+export const hasOpeningHours = bakery.hours.some(entry => entry.opens);
+
+/** City, followed by the region and postcode when supplied. */
+export function formatLocality(address: NonNullable<Bakery['address']>): string {
+  return [address.locality, [address.region, address.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+}
 
 /** Single-line postal address. */
 export function formatAddress(address = bakery.address): string {
-  return `${address.street}, ${address.locality}, ${address.region} ${address.postalCode}`;
+  return address ? [address.street, formatLocality(address)].filter(Boolean).join(', ') : '';
 }
+
+/** Include the country in map queries to distinguish places with the same name. */
+export const mapAddress = [formatAddress(), bakery.address?.country].filter(Boolean).join(', ');
 
 /** "07:30" → "7:30am", "18:00" → "6pm". */
 export function formatTime(value: string): string {

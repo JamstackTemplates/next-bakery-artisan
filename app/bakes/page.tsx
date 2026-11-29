@@ -4,17 +4,15 @@ import { BakeArt } from '../../components/bake-art';
 import { Icon } from '../../components/icons';
 import { PageHead } from '../../components/page-head';
 import { SiteLink } from '../../components/site-link';
-import { bakery, formatTime } from '../../content/bakery';
 import { bakes } from '../../content/bakes';
 import { absoluteUrl } from '../../lib/paths';
+import { site } from '../../lib/site';
 
 export const metadata: Metadata = {
   title: 'Bakes',
-  description: `Sourdough, viennoiserie, sweet things and lunch at ${bakery.name}, with prices and oven times.`,
+  description: `Sourdough, viennoiserie, sweet things and lunch at ${site.name}, with prices and oven times.`,
   alternates: { canonical: absoluteUrl('/bakes/') },
 };
-
-const firstOpen = bakery.hours.find(entry => entry.opens)?.opens;
 
 export default function BakesPage() {
   return (
@@ -22,7 +20,7 @@ export default function BakesPage() {
       <PageHead eyebrow="Bakes" title={<>Bread, pastries &amp; <em>things in between</em></>}
         aside={<BakeArt art="boule" color="#a8622a" size={150} className="rotate-[-6deg]" />}>
         <p>
-          Everything is shaped by hand and baked here in small batches{firstOpen ? `, from ${formatTime(firstOpen)}` : ''}. Times show when each batch
+          Everything is shaped by hand and baked here in small batches. Times show when each batch
           usually comes out of the oven. When something sells out, it’s gone until the next bake.
         </p>
       </PageHead>

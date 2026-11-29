@@ -1,5 +1,6 @@
-import { bakery, formatAddress } from '../content/bakery';
+import { mapAddress } from '../content/bakery';
 import { mapEmbedUrl } from '../lib/maps';
+import { site } from '../lib/site';
 
 /**
  * Google Maps embed for the bakery's address. Lazy-loaded, so pages only contact Google when
@@ -9,8 +10,8 @@ export function GoogleMap({ className = '' }: { className?: string }) {
   return (
     <div className={`map ${className}`}>
       <iframe
-        src={mapEmbedUrl(formatAddress())}
-        title={`Map showing ${bakery.name} at ${formatAddress()}`}
+        src={mapEmbedUrl(mapAddress)}
+        title={`Map showing ${site.name} at ${mapAddress}`}
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"
         allowFullScreen

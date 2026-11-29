@@ -1,0 +1,28 @@
+{
+  "domain": "mesange-rye.example",
+  "values": {
+    "name": "Mésange & Rye",
+    "headline": "Pull up a chair. There’s pie to share.",
+    "introduction": "We’re a corner bakeshop where the counter changes with the seasons. Come in for a slice of fruit pie, a seeded loaf or something sweet to take home.",
+    "description": "A corner bakeshop for seasonal fruit pies, seeded loaves and buttery biscuits. Browse the counter menu and plan your next visit.",
+    "email": "bakes@mesange.example",
+    "phone": "08 5550 0184",
+    "address": {
+      "streetAddress": "28 Gray St",
+      "addressLocality": "Mount Gambier",
+      "addressRegion": "SA",
+      "postalCode": "5290",
+      "addressCountry": "AU"
+    },
+    "hours": {
+      "monday": "08:30–17:00",
+      "tuesday": "08:30–17:00",
+      "wednesday": "08:30–17:00",
+      "thursday": "10:00–18:00",
+      "friday": "10:00–16:30",
+      "saturday": "",
+      "sunday": ""
+    },
+    "timeZone": "Australia/Adelaide"
+  }
+}

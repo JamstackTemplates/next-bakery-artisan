@@ -1,6 +1,6 @@
 'use client';
 
-import { bakery, DAYS, formatTime, type Day } from '../content/bakery';
+import { bakery, DAYS, formatTime, hasOpeningHours, type Day } from '../content/bakery';
 import { allBakes, bakeDaysLabel, type Bake } from '../content/bakes';
 import { bakeAnchor } from '../lib/paths';
 import { ovenSchedule, ovenToday, type BatchState, type OvenBatch, type OvenToday } from '../lib/oven';
@@ -18,9 +18,10 @@ const list = (bakes: Bake[]) => {
 
 /** One live sentence for the board. Only ever rendered in the browser. */
 function status(board: OvenToday, today: Day): string {
+  if (!board.batches.length) return 'No batches are listed for this day.';
   switch (board.phase) {
     case 'before-opening':
-      return `Doors open at ${formatTime(board.opens!)} — the first batch is out at ${formatTime(board.batches[0]?.time ?? board.opens!)}.`;
+      return `Doors open at ${formatTime(board.opens!)}. First batch out of the oven at ${formatTime(board.batches[0].time)}.`;
     case 'baking':
       return board.justOut.length
         ? `Just out: ${list(board.justOut)}. Next batch at ${formatTime(board.next!)}.`
@@ -78,7 +79,7 @@ function Batch({ batch, state, live, today }: { batch: OvenBatch; state?: BatchS
  */
 export function OvenBoard() {
   const now = useBakeryClock();
-  const board = now ? ovenToday(allBakes, bakery.hours, now.day, now.minutes) : null;
+  const board = now && hasOpeningHours ? ovenToday(allBakes, bakery.hours, now.day, now.minutes) : null;
   const batches: { batch: OvenBatch; state?: BatchState }[] = board
     ? board.batches.map(batch => ({ batch, state: batch.state }))
     : ovenSchedule(allBakes).map(batch => ({ batch }));
@@ -97,7 +98,7 @@ export function OvenBoard() {
             <Icon name="flame" width={20} height={20} className="mt-0.5 flex-none text-accent" />
             <span>
               {board && now ? status(board, now.day)
-                : 'We bake in small batches from opening. Here’s when each one usually comes out — when something sells out, it’s gone until the next bake.'}
+                : 'Here’s when each batch usually comes out of the oven. When something sells out, it’s gone until the next bake.'}
             </span>
           </p>
         </div>

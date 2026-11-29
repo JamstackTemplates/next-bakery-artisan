@@ -1,0 +1,411 @@
+{
+  "schema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "name",
+      "description",
+      "headline",
+      "introduction",
+      "email"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "title": "Bakery name",
+        "maxLength": 100
+      },
+      "headline": {
+        "type": "string",
+        "title": "Homepage headline",
+        "maxLength": 120
+      },
+      "introduction": {
+        "type": "string",
+        "title": "Homepage introduction",
+        "maxLength": 500,
+        "description": "Introduce your bakery in your own words.",
+        "ui": {
+          "widget": "textarea"
+        }
+      },
+      "description": {
+        "type": "string",
+        "title": "Search description",
+        "maxLength": 300,
+        "description": "Used in search and link previews.",
+        "ui": {
+          "widget": "textarea"
+        }
+      },
+      "email": {
+        "type": "string",
+        "title": "Public email",
+        "maxLength": 254,
+        "format": "email",
+        "ui": {
+          "autocomplete": "email"
+        }
+      },
+      "phone": {
+        "type": "string",
+        "title": "Public phone",
+        "maxLength": 32,
+        "format": "tel",
+        "ui": {
+          "autocomplete": "tel"
+        }
+      },
+      "address": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "title": "Physical address",
+        "description": "Shown on the public website and used for Google Maps.",
+        "additionalProperties": false,
+        "properties": {
+          "streetAddress": {
+            "type": "string",
+            "title": "Street address",
+            "maxLength": 150,
+            "ui": {
+              "autocomplete": "street-address"
+            }
+          },
+          "addressLocality": {
+            "type": "string",
+            "title": "Town or city",
+            "maxLength": 100,
+            "ui": {
+              "autocomplete": "address-level2"
+            }
+          },
+          "addressRegion": {
+            "type": "string",
+            "title": "Region",
+            "maxLength": 100,
+            "ui": {
+              "autocomplete": "address-level1"
+            }
+          },
+          "postalCode": {
+            "type": "string",
+            "title": "Postcode",
+            "maxLength": 30,
+            "ui": {
+              "autocomplete": "postal-code"
+            }
+          },
+          "addressCountry": {
+            "type": "string",
+            "title": "Country code",
+            "maxLength": 2,
+            "format": "country-code",
+            "ui": {
+              "autocomplete": "country",
+              "placeholder": "US"
+            }
+          }
+        },
+        "required": [
+          "streetAddress",
+          "addressLocality",
+          "addressCountry"
+        ]
+      },
+      "hours": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "title": "Opening hours",
+        "description": "Use 24-hour times such as 09:00–17:00. Leave a day blank if you’re closed.",
+        "additionalProperties": false,
+        "properties": {
+          "monday": {
+            "type": "string",
+            "title": "Monday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "tuesday": {
+            "type": "string",
+            "title": "Tuesday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "wednesday": {
+            "type": "string",
+            "title": "Wednesday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "thursday": {
+            "type": "string",
+            "title": "Thursday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "friday": {
+            "type": "string",
+            "title": "Friday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "saturday": {
+            "type": "string",
+            "title": "Saturday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "sunday": {
+            "type": "string",
+            "title": "Sunday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          }
+        }
+      },
+      "timeZone": {
+        "type": "string",
+        "title": "Time zone",
+        "maxLength": 80,
+        "format": "time-zone",
+        "ui": {
+          "widget": "time-zone"
+        }
+      }
+    }
+  },
+  "files": {
+    "components/bakery-details.tsx": "334ff65fa44f1636dbc157240a2dbbf84c4ff631a4dc4988c36941b796463823",
+    "content/bakery.ts": "409f988d3b32206760b1dd716e3d2127b247a4ff57ad1faa25e06272eb4a0635",
+    "site.config.json": "a7b881d349524434e3a37d364701edf373b0001e34b0665296aad5fd41c4208e"
+  },
+  "bindings": {
+    "name": {
+      "file": "site.config.json",
+      "property": "name"
+    },
+    "headline": {
+      "file": "content/bakery.ts",
+      "find": "\"Sourdough, viennoiserie & celebration cakes\"",
+      "format": "tsValue"
+    },
+    "introduction": {
+      "file": "content/bakery.ts",
+      "find": "\"A neighbourhood bakery with a wood-fired oven and a long memory. Bread, pastries and cakes made by hand from first light, in small batches, until they’re gone.\"",
+      "format": "tsValue"
+    },
+    "description": {
+      "file": "site.config.json",
+      "property": "description"
+    },
+    "email": {
+      "file": "content/bakery.ts",
+      "find": "\"hello@example.com\"",
+      "format": "tsValue"
+    },
+    "phone": {
+      "file": "content/bakery.ts",
+      "find": "\"(555) 010-4370\"",
+      "format": "tsValue"
+    },
+    "address": {
+      "file": "content/bakery.ts",
+      "find": "\"Street: 333 Post St\\nCity: San Francisco\\nRegion: CA\\nPostcode: 94108\\nCountry: US\"",
+      "format": "tsValue",
+      "capture": {
+        "pattern": "Street: (?<street>[^\\n]+)\\nCity: (?<city>[^\\n]+)\\nRegion: (?<region>[^\\n]+)\\nPostcode: (?<postcode>[^\\n]+)\\nCountry: (?<country>[A-Z]{2})",
+        "fields": {
+          "streetAddress": "street",
+          "addressLocality": "city",
+          "addressRegion": "region",
+          "postalCode": "postcode",
+          "addressCountry": "country"
+        }
+      },
+      "project": {
+        "parts": [
+          {
+            "fields": [
+              "address.streetAddress"
+            ],
+            "prefix": "Street: "
+          },
+          {
+            "fields": [
+              "address.addressLocality"
+            ],
+            "prefix": "City: "
+          },
+          {
+            "fields": [
+              "address.addressRegion"
+            ],
+            "prefix": "Region: "
+          },
+          {
+            "fields": [
+              "address.postalCode"
+            ],
+            "prefix": "Postcode: "
+          },
+          {
+            "fields": [
+              "address.addressCountry"
+            ],
+            "prefix": "Country: "
+          }
+        ],
+        "separator": "\n"
+      }
+    },
+    "hours": {
+      "file": "content/bakery.ts",
+      "find": "\"Tu 07:00–15:00; We 07:00–15:00; Th 07:00–15:00; Fr 07:00–15:00; Sa 07:00–16:00; Su 07:00–13:00\"",
+      "format": "tsValue",
+      "capture": {
+        "pattern": "Tu (?<tuesday>[^;]+); We (?<wednesday>[^;]+); Th (?<thursday>[^;]+); Fr (?<friday>[^;]+); Sa (?<saturday>[^;]+); Su (?<sunday>[^;]+)",
+        "fields": {
+          "tuesday": "tuesday",
+          "wednesday": "wednesday",
+          "thursday": "thursday",
+          "friday": "friday",
+          "saturday": "saturday",
+          "sunday": "sunday"
+        }
+      },
+      "project": {
+        "parts": [
+          {
+            "fields": [
+              "hours.monday"
+            ],
+            "prefix": "Mo "
+          },
+          {
+            "fields": [
+              "hours.tuesday"
+            ],
+            "prefix": "Tu "
+          },
+          {
+            "fields": [
+              "hours.wednesday"
+            ],
+            "prefix": "We "
+          },
+          {
+            "fields": [
+              "hours.thursday"
+            ],
+            "prefix": "Th "
+          },
+          {
+            "fields": [
+              "hours.friday"
+            ],
+            "prefix": "Fr "
+          },
+          {
+            "fields": [
+              "hours.saturday"
+            ],
+            "prefix": "Sa "
+          },
+          {
+            "fields": [
+              "hours.sunday"
+            ],
+            "prefix": "Su "
+          }
+        ],
+        "separator": "; "
+      }
+    },
+    "timeZone": {
+      "file": "site.config.json",
+      "property": "timeZone"
+    }
+  },
+  "textReplacements": [
+    {
+      "whenChanged": [
+        "address"
+      ],
+      "file": "content/bakery.ts",
+      "find": "'On Union Square, between Stockton and Powell Streets'",
+      "replace": "''"
+    },
+    {
+      "whenChanged": [
+        "address"
+      ],
+      "file": "content/bakery.ts",
+      "find": "[\n  'Two minutes’ walk from Powell St station (BART and Muni Metro) — head north up Powell Street.',\n  'The Powell–Hyde and Powell–Mason cable cars stop at Union Square. Bike racks are on Post Street.',\n  'Step-free entrance and level counter; ask and we’ll bring your order to the bench outside.',\n]",
+      "replace": "[]"
+    },
+    {
+      "whenChanged": [
+        "address"
+      ],
+      "file": "components/bakery-details.tsx",
+      "find": "(<PostalAddress />)",
+      "project": {
+        "parts": [
+          "(<PostalAddress />)"
+        ],
+        "unlessEmpty": [
+          "address.streetAddress"
+        ],
+        "empty": "null"
+      }
+    },
+    {
+      "whenChanged": [
+        "hours"
+      ],
+      "file": "components/bakery-details.tsx",
+      "find": "(<ShopHours />)",
+      "project": {
+        "parts": [
+          "(<ShopHours />)"
+        ],
+        "unlessEmpty": [
+          "hours.monday",
+          "hours.tuesday",
+          "hours.wednesday",
+          "hours.thursday",
+          "hours.friday",
+          "hours.saturday",
+          "hours.sunday"
+        ],
+        "empty": "null"
+      }
+    }
+  ]
+}

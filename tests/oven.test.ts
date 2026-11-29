@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import type { Bake } from '../content/bakes.ts';
 import type { OpeningHours } from '../content/bakery.ts';
 import { allBakes } from '../content/bakes.ts';
-import { bakery, toMinutes } from '../content/bakery.ts';
+import { toMinutes } from '../content/bakery.ts';
 import { localNow } from '../lib/local-time.ts';
 import { bakedOn, JUST_OUT_MINUTES, ovenSchedule, ovenToday } from '../lib/oven.ts';
 
@@ -110,10 +110,14 @@ test('closed days and after closing show the next opening day’s schedule', () 
   assert.deepEqual(never.batches, []);
 });
 
-test('the sample bakery always has something on the board', () => {
-  for (const entry of bakery.hours.filter(item => item.opens)) {
-    assert.ok(ovenSchedule(allBakes, entry.day).length > 0, `${entry.day} has no oven times`);
-  }
+test('custom shop hours skip closed days and batches at or after closing', () => {
+  const customHours: OpeningHours[] = [{ day: 'Tuesday', opens: '09:00', closes: '11:30' }];
+  const beforeOpening = ovenToday(sample, customHours, 'Tuesday', at('08:00'));
+  assert.equal(beforeOpening.phase, 'before-opening');
+  assert.deepEqual(beforeOpening.batches.map(batch => batch.time), ['07:00', '08:30', '10:00']);
+  const closed = ovenToday(sample, customHours, 'Saturday', at('10:00'));
+  assert.equal(closed.day, 'Tuesday');
+  assert.deepEqual(closed.batches.map(batch => batch.time), ['07:00', '08:30', '10:00']);
 });
 
 test('local time is read in the bakery’s time zone, not the device’s', () => {

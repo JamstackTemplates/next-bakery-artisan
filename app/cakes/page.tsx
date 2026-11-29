@@ -3,14 +3,14 @@ import { CakeArt } from '../../components/cake-art';
 import { Icon } from '../../components/icons';
 import { PageHead } from '../../components/page-head';
 import { SiteLink } from '../../components/site-link';
-import { bakery } from '../../content/bakery';
 import { formatPrice } from '../../content/bakes';
 import { cakes, howItWorks, type Cake } from '../../content/cakes';
 import { absoluteUrl } from '../../lib/paths';
+import { site } from '../../lib/site';
 
 export const metadata: Metadata = {
   title: 'Celebration cakes',
-  description: `Celebration and wedding cakes made to order at ${bakery.name}: flavours, sizes, servings and notice.`,
+  description: `Celebration and wedding cakes made to order at ${site.name}: flavours, sizes, servings and notice.`,
   alternates: { canonical: absoluteUrl('/cakes/') },
 };
 

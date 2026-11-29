@@ -19,14 +19,16 @@ content editing, deployment and the optional Jamstacks contact form.
   are sold out", "rye on Saturdays only") are edits here only.
 - `content/cakes.ts` owns celebration cakes (flavours, drawing colours, style, tiers, sizes with servings
   and prices, `leadDays` notice, diet notes, `featured`) and the "How custom cakes work" steps.
-- `content/bakery.ts` owns the bakery name, story, approach points, contact details, address,
-  opening hours (local times), notice, amenities, FAQs and social links.
-- The address in `content/bakery.ts` drives the home page "Find us" section, Google map, directions links and
+- `site.config.json` owns the bakery name, search description and IANA time zone. The setup literals at
+  the top of `content/bakery.ts` own the homepage headline and introduction, public email and phone,
+  postal address and opening hours. The same module holds the story, approach points, notice, amenities,
+  FAQs and social links.
+- The postal address drives the home page "Find us" section, Google map, directions links and
   structured data. Maps use keyless Google URLs from `lib/maps.ts`; never add a secret key, and keep the map lazy-loaded.
 - The bakery's time zone is the IANA `timeZone` in `site.config.json` (Jamstacks writes the owner's choice
   there). Change it there, not in content; without it the open-now badge and oven board stay neutral.
-- Oven times must fall within opening hours on every day a bake is made, and `days` must be days the
-  bakery is open; `npm test` names the bake and day to fix.
+- Review oven times and baking days after changing shop hours. The live board skips closed days and
+  excludes batches at or after closing. `npm test` validates the format of each bake's days and times.
 - Keep section, bake and cake ids unique, lowercase and hyphenated; they are page anchors. Use an existing
   `art` drawing and a `color` for new bakes, and `colors`/`style`/`tiers` for new cakes, rather than adding image files.
 - Never promise a bake is gluten-free. Use the `gluten-free-ingredients` tag, which carries the cross-contamination note.
@@ -107,6 +109,7 @@ checks separately from any actual GitHub deployment or accepted contact submissi
 
 - `jamstacks/` contains optional source-template metadata, gallery captures and their checks.
 - Read `jamstacks/config.json`; capture evidence is `jamstacks/screenshots.json` and JPEGs stay directly inside `jamstacks/`.
+- Refresh the setup contract's review hashes after editing the bound literals or reviewed files.
 - Run `node --test jamstacks/config.test.mjs` only when maintaining a source template.
 - Customer websites can remove this entire folder. Normal tests, website code, builds and the Pages workflow must not import it.
 - Keep `site.config.json`, embed integration and the Pages workflow outside the optional folder.

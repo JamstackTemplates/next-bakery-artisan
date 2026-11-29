@@ -12,7 +12,7 @@ import { site } from '../../lib/site';
 
 export const metadata: Metadata = {
   title: 'Custom cakes, pre-orders & enquiries',
-  description: `Ask ${bakery.name} about celebration cakes, holding a loaf, larger orders or wholesale.`,
+  description: `Ask ${site.name} about celebration cakes, holding a loaf, larger orders or wholesale.`,
   alternates: { canonical: absoluteUrl('/contact/') },
 };
 
@@ -26,7 +26,7 @@ export default function ContactPage() {
       <PageHead eyebrow="Contact" title={<>Custom cakes, pre‑orders <em>&amp; enquiries</em></>}
         aside={<div className="w-60"><CakeArt cake={cakes.find(cake => cake.id === 'lemon-elderflower') ?? cakes[0]} idPrefix="head" /></div>}>
         <p>
-          Planning a celebration cake, want a few loaves held for Saturday, or looking for bread for your café? Send us a
+          Planning a celebration cake, want a few loaves held for collection, or looking for bread for your café? Send us a
           note and someone from the bakery will reply, usually within two working days. A message is an enquiry: nothing is
           ordered or paid for until we reply to confirm.
         </p>
@@ -44,7 +44,7 @@ export default function ContactPage() {
                 Email is the best way to reach us about celebration cakes, pre-orders and wholesale. Tell us what you’d like,
                 the date you need it and roughly how many people, and we’ll get back to you with a price and availability.
               </p>
-              <p><a className="button" href={`mailto:${bakery.email}?subject=${encodeURIComponent('Cake or pre-order enquiry')}`}>Email {bakery.name}</a></p>
+              <p><a className="button wrap-anywhere" href={`mailto:${bakery.email}?subject=${encodeURIComponent('Cake or pre-order enquiry')}`}>Email {site.name}</a></p>
             </div>
           )}
         </section>

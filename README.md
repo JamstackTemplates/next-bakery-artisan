@@ -13,7 +13,7 @@ It exports to plain static files, deploys to GitHub Pages (custom domain or `/re
 | `/` | Bread-board hero photo with a live "open now" badge, then **Find us**: address, directions, opening hours and a Google map. Below that: the **Out of the oven** board (today's batches, "Just out", "Next batch at…"), favourites, the bakery's story, a celebration cakes invitation and FAQs |
 | `/bakes/` | Every bake by section with prices, drawings, dietary tags, stickers, oven times, "Saturdays only" and "Sold out today" labels, section shortcuts and dietary filters, plus allergen notes |
 | `/cakes/` | Celebration cakes as illustrated cards (flavours, sizes with servings and prices, minimum notice), then "How custom cakes work" |
-| `/contact/` | "Custom cakes, pre-orders & enquiries": email and phone (always available) plus the hosted enquiry form when connected |
+| `/contact/` | "Custom cakes, pre-orders & enquiries": email, an optional phone number and the hosted enquiry form when connected |
 | any other URL | A friendly 404 ("This one didn't rise…") with links back |
 
 ## Quick start
@@ -40,7 +40,7 @@ Every page reads from three content files, so there are no duplicated strings to
 | --- | --- |
 | [content/bakes.ts](content/bakes.ts) | Bake sections, bakes, prices and sizes, oven times, days baked, dietary tags, stickers, sold-out flags, favourites, allergy notes, currency |
 | [content/cakes.ts](content/cakes.ts) | Celebration cakes (flavours, colours, sizes, servings, prices, notice) and "How custom cakes work" |
-| [content/bakery.ts](content/bakery.ts) | Name, tagline, introduction, story, approach points, email, phone, address (plus an optional landmark/cross-streets `note`), directions, opening hours, notice, amenities, FAQs, social links |
+| [content/bakery.ts](content/bakery.ts) | Homepage headline and introduction, story, approach points, email, phone, postal address, address note, directions, opening hours, notice, amenities, FAQs and social links |
 | [app/tailwind.input.css](app/tailwind.input.css) | Colours (including the illustration palette), fonts and other customizations. Components are styled with Tailwind classes |
 | `public/og.png` | 1200×630 social preview image |
 | `app/icon.svg` | Browser tab icon |
@@ -76,7 +76,7 @@ Each bake in `content/bakes.ts` looks like this:
 - **Allergens:** vegan bakes count as vegetarian in the filters. `contains-nuts` powers the "No nuts" filter, so tag nuts carefully. There's deliberately no "gluten-free" tag: `gluten-free-ingredients` shows "GF*" with a note that the kitchen handles wheat.
 - Keep 4–6 bakes `featured` so the home page grid stays balanced.
 
-`npm test` checks the bakes after every edit: unique, URL-safe ids, valid prices and sizes, known tags and drawings, valid oven times that fall inside your opening hours on every day the bake is made, and days you're actually open. A failure names the bake and day to fix.
+`npm test` checks bake IDs, prices, sizes, tags, drawings, oven times and baking days. Review batch times and baking days when you change shop hours. The live board skips closed days and excludes batches at or after closing.
 
 ### Celebration cakes
 
@@ -86,7 +86,7 @@ The website never takes payment or confirms orders. Cake pages and Contact copy 
 
 ### Hours, the "open now" badge and the oven board
 
-`hours` in `content/bakery.ts` lists every day once with 24-hour `opens`/`closes` times in your local time. Leave both out for a closed day. Use `notice` for one-off messages such as holiday hours; leave it `''` to hide it. FAQs (`faqs`) appear at the bottom of the home page.
+`openingSchedule` in `content/bakery.ts` lists local 24-hour opening and closing times, for example `"Tu 07:00–15:00; We 08:00–16:00"`. The day codes are `Mo`, `Tu`, `We`, `Th`, `Fr`, `Sa` and `Su`. Omit closed days or use an empty string to hide shop hours entirely. Use `notice` for one-off messages such as holiday hours. FAQs (`faqs`) appear at the bottom of the home page.
 
 Your time zone is `timeZone` in [site.config.json](site.config.json), an IANA name such as `America/Los_Angeles` or `Europe/London`. If Jamstacks created this website, it's the time zone you chose in the portal. With it, in the visitor's browser and using *your* clock, refreshed every minute:
 
@@ -94,11 +94,11 @@ Your time zone is `timeZone` in [site.config.json](site.config.json), an IANA na
 - the **Out of the oven** board narrows to today's bakes and marks batches "Just out!" (within 45 minutes), "Next batch" and "Out". Before opening it shows the first batch; after closing or on a closed day it shows the next opening day's schedule;
 - the hours say "Times shown in Pacific Time" (or your zone), so visitors elsewhere don't read them as their own local time.
 
-The built files never contain a stale time. Without a time zone, or without JavaScript, the badge shows a neutral "Open Tue – Sun" and the board shows every bake by oven time under the heading "Oven times", making no claim about today. An invalid zone name fails the build with a clear message.
+Without a time zone or JavaScript, the badge shows the configured opening days and the board shows the usual oven schedule. When shop hours are blank, the badge is hidden and the board keeps the usual oven schedule. An invalid zone name fails the build.
 
 ### Location and map
 
-Visitors most often look for where you are, so the home page puts the address, directions and hours directly under the hero, beside a Google map. The map and the "Get directions" and "Open in Google Maps" buttons all come from `address` in `content/bakery.ts`. There's nothing else to configure.
+The map and directions links use `postalAddress` in `content/bakery.ts`. Keep the `Street:`, `City:`, `Region:`, `Postcode:` and `Country:` labels on separate lines inside the string, using `\n` between them. Supply a two-letter country code and omit unused region or postcode lines. Use an empty string to hide the address and map. Edit `addressNote` and `directions` for local landmarks or access information.
 
 All three are free and need no Google account or API key:
 
@@ -239,7 +239,7 @@ jamstacks/            optional template publishing metadata and gallery captures
 
 ## Before publishing your website
 
-- Replace Maison Fournil, the address (and its `note`), directions, email, phone, bakes, oven times, cakes, prices, FAQs and social links with your own details.
+- Set your bakery name in `site.config.json`. Edit the homepage copy, contact details, directions, bakes, oven times, cakes, prices, FAQs and social links for your business.
 - Set your real opening hours and `timeZone` in `site.config.json`, and check the "open now" badge and oven board on the home page.
 - Check every allergen tag and the allergy notes with your kitchen.
 - Update the site title/description, icon and social preview image. Set the correct public domain or Pages URL for canonical links.
